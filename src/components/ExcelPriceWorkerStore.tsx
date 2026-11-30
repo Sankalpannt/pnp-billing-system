@@ -1069,16 +1069,28 @@ export const ExcelPriceWorkerStore: React.FC = () => {
                 {filteredAndSortedRows.length > 0 ? (
                   filteredAndSortedRows.map((row, rIdx) => {
                     const isRowSelected = selectedCell?.rowId === row.id;
+                    const isNoteRow =
+                      row.orderNo === 'NOTE' ||
+                      row.device === 'Text Note' ||
+                      row.sectionName === 'Section Divider / Text Note';
 
                     return (
                       <tr 
                         key={row.id} 
-                        className={`hover:bg-slate-800/50 transition-colors group ${
-                          isRowSelected ? 'bg-slate-800/30' : ''
+                        className={`transition-colors group ${
+                          isNoteRow
+                            ? 'bg-rose-600/25 hover:bg-rose-600/35 border-y-2 border-rose-500/70'
+                            : isRowSelected
+                            ? 'bg-slate-800/30 hover:bg-slate-800/50'
+                            : 'hover:bg-slate-800/50'
                         }`}
                       >
                         {/* Row Number Header */}
-                        <td className="py-2 px-2 text-center text-slate-500 text-[11px] font-mono border-r border-slate-800/80 bg-slate-950/80 sticky left-0 z-10 select-none">
+                        <td className={`py-2 px-2 text-center text-[11px] font-mono border-r sticky left-0 z-10 select-none ${
+                          isNoteRow
+                            ? 'bg-rose-950/95 text-rose-300 font-bold border-rose-500/50'
+                            : 'bg-slate-950/80 text-slate-500 border-slate-800/80'
+                        }`}>
                           <div className="flex items-center justify-between">
                             <span>{rIdx + 1}</span>
                             <div className="opacity-0 group-hover:opacity-100 flex items-center space-x-0.5 print:hidden">
@@ -1137,9 +1149,15 @@ export const ExcelPriceWorkerStore: React.FC = () => {
                               onClick={() => handleSelectCell(row.id, col.id, rIdx, cIdx)}
                               onDoubleClick={() => handleStartEdit(row.id, col.id)}
                               onKeyDown={(e) => handleKeyDown(e, row.id, col.id, rIdx, cIdx)}
-                              className={`py-2 px-3 border-r border-slate-800/60 relative outline-none transition-all cursor-cell ${
+                              className={`py-2 px-3 border-r relative outline-none transition-all cursor-cell ${
+                                isNoteRow
+                                  ? 'border-rose-500/30'
+                                  : 'border-slate-800/60'
+                              } ${
                                 isSelected 
                                   ? 'ring-2 ring-emerald-400 bg-emerald-950/30 z-10' 
+                                  : isNoteRow
+                                  ? 'hover:bg-rose-500/20'
                                   : 'hover:bg-slate-800/70'
                               } ${
                                 col.type === 'currency' || col.type === 'number' || col.type === 'percent'
@@ -1173,7 +1191,9 @@ export const ExcelPriceWorkerStore: React.FC = () => {
                                     renderBadgeContent(displayVal)
                                   ) : col.type === 'number' ? (
                                     <span className={`font-bold ${
-                                      col.id === 'stockQty' && Number(displayVal) <= 3 && Number(displayVal) > 0
+                                      isNoteRow
+                                        ? 'text-rose-300'
+                                        : col.id === 'stockQty' && Number(displayVal) <= 3 && Number(displayVal) > 0
                                         ? 'text-amber-400'
                                         : col.id === 'stockQty' && Number(displayVal) === 0
                                         ? 'text-rose-400'
@@ -1182,7 +1202,7 @@ export const ExcelPriceWorkerStore: React.FC = () => {
                                       {displayVal}
                                     </span>
                                   ) : (
-                                    <span className="text-slate-200 font-sans font-medium">
+                                    <span className={`font-sans ${isNoteRow ? 'text-rose-100 font-bold' : 'text-slate-200 font-medium'}`}>
                                       {displayVal !== undefined && displayVal !== null ? String(displayVal) : ''}
                                     </span>
                                   )}

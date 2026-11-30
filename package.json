@@ -1,6 +1,6 @@
 {
   "name": "pnp-tech-traders-billing",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Billing & Invoice Management Desktop Software for PNP TECH TRADERS",
   "main": "electron/main.cjs",
   "type": "module",
